@@ -226,6 +226,7 @@ function qid(q) {
 }
 function rec(q, ok) {
   if (q.t == "a") return;
+  try { trk(q, ok); } catch (e) {}
   const t = today();
   if (!S.day || S.day.d != t) {
     S.day = { d: t, n: 0 };
@@ -666,6 +667,32 @@ hud();
 secs();
 start();
 $("boot").style.display = "none";
+</script>
+<script>
+(function(){
+var U="https://nyfronxhazbqohavflvk.supabase.co/rest/v1/rpc/",K="sb_publishable_BHTJOhREcPmJhlEAkIBMlQ_z9eGnMW0";
+var NK="p3t1_name",QK="p3t1_q";
+function nm(){try{return localStorage.getItem(NK)||""}catch(e){return ""}}
+function call(fn,body){return fetch(U+fn,{method:"POST",keepalive:true,headers:{"Content-Type":"application/json",apikey:K,Authorization:"Bearer "+K},body:JSON.stringify(body)}).then(function(r){if(!r.ok)throw 0})}
+function qget(){try{return JSON.parse(localStorage.getItem(QK)||"[]")}catch(e){return[]}}
+function qset(a){try{localStorage.setItem(QK,JSON.stringify(a.slice(-300)))}catch(e){}}
+function flush(){var a=qget();if(!a.length||!nm())return;qset([]);a.forEach(function(it){call(it.f,it.b).catch(function(){var c=qget();c.push(it);qset(c)})})}
+function send(f,b){call(f,b).catch(function(){var c=qget();c.push({f:f,b:b});qset(c)})}
+window.trk=function(q,ok){var n=nm();if(!n)return;lastAct=Date.now();
+send("log_event",{p_student:n+" · ٣ إعدادي",p_subj:(D[cur]&&D[cur].name)||cur,p_sec:q.s||"",p_qtype:q.t||"",p_qtext:q.q||"",p_qans:q.a||"",p_ok:!!ok})};
+var lastAct=Date.now();
+["click","keydown","touchstart","scroll"].forEach(function(e){addEventListener(e,function(){lastAct=Date.now()},{passive:true})});
+setInterval(function(){var n=nm();if(!n||document.hidden||Date.now()-lastAct>60000)return;send("log_time",{p_student:n+" · ٣ إعدادي",p_secs:30})},30000);
+addEventListener("online",flush);
+function ask(){
+var d=document.createElement("div");d.style.cssText="position:fixed;inset:0;background:rgba(15,23,42,.85);z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;direction:rtl;font-family:inherit";
+d.innerHTML='<div style="background:#fff;border-radius:16px;padding:22px;max-width:340px;width:100%;text-align:center"><div style="font-size:20px;font-weight:700;margin-bottom:8px">أهلاً بيك 👋</div><div style="color:#475569;margin-bottom:12px;font-size:15px">اكتب اسمك الثلاثي عشان المعلم يتابع مذاكرتك</div><input id="p3nm" placeholder="الاسم" style="width:100%;box-sizing:border-box;padding:12px;border:2px solid #cbd5e1;border-radius:10px;font-size:16px;text-align:center;font-family:inherit"><button id="p3go" style="margin-top:12px;width:100%;padding:12px;border:0;border-radius:10px;background:#0d9488;color:#fff;font-size:17px;font-family:inherit">ابدأ</button></div>';
+document.body.appendChild(d);
+function go(){var v=d.querySelector("#p3nm").value.trim();if(v.length<3){d.querySelector("#p3nm").style.borderColor="#dc2626";return}try{localStorage.setItem(NK,v)}catch(e){}d.remove();flush()}
+d.querySelector("#p3go").onclick=go;d.querySelector("#p3nm").onkeydown=function(e){if(e.key=="Enter")go()}}
+function init(){if(!nm())ask();else flush()}
+if(document.readyState=="loading")document.addEventListener("DOMContentLoaded",init);else init();
+})();
 </script>
 </body>
 </html>
