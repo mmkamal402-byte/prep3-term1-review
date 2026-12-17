@@ -145,7 +145,17 @@ function hud() {
     const dd = Math.ceil((/* @__PURE__ */ new Date(S.exd + "T00:00:00") - /* @__PURE__ */ new Date()) / 864e5);
     if (dd >= 0) ex2 = `<span>📅 باقي ${dd} يوم على الامتحان</span>`;
   }
-  $("hud").innerHTML = `<span>🔥 ${live} يوم متتالي</span><span>${lv}</span><span>🎯 ${Math.min(n, GOAL)}/${GOAL} النهارده</span>` + ex2;
+  let cr = 0, wr = 0, fx = 0;
+  S.lq = S.lq || {};
+  D[cur].qs.forEach((q) => {
+    const z = S.lq[qid(q)];
+    if (!z) return;
+    if (z[0]) {
+      cr++;
+      if (z[1]) fx++;
+    } else wr++;
+  });
+  $("hud").innerHTML = `<span style="background:#e6f7ec;color:#0a7a3a;border-radius:10px;padding:2px 8px;font-weight:700">✅ ${cr} صح</span><span style="background:#fdeaea;color:#c0392b;border-radius:10px;padding:2px 8px;font-weight:700">❌ ${wr} خطأ</span><span style="background:#e8f0fe;color:#1a56c4;border-radius:10px;padding:2px 8px;font-weight:700">🔧 ${fx} اتصحّح</span><span>🔥 ${live} يوم متتالي</span><span>${lv}</span><span>🎯 ${Math.min(n, GOAL)}/${GOAL} النهارده</span>` + ex2;
   $("gp").style.width = Math.min(100, 100 * n / GOAL) + "%";
   const dn = dueList().length;
   $("sc").textContent = dn ? "(" + dn + ")" : "";
@@ -238,6 +248,9 @@ function rec(q, ok) {
   srUpd(q, ok);
   if (S.day.n == GOAL) setTimeout(() => toast("🎉 خلصت هدف النهارده! كمّل لو عايز"), 700);
   const k = qid(q);
+  S.lq = S.lq || {};
+  const pl = S.lq[k] || [0, 0];
+  S.lq[k] = [ok ? 1 : 0, pl[1] || (ok ? 0 : 1)];
   if (ok) delete S.w[k];
   else S.w[k] = 1;
   const a = S.st[cur] = S.st[cur] || {}, z = a[q.s] = a[q.s] || [0, 0];
@@ -280,6 +293,7 @@ function tabs() {
   $("tabs").innerHTML = Object.keys(D).map((k) => `<button class="tab ${k == cur ? "on" : ""}" data-k="${k}">${D[k].name}<small>${D[k].qs.length} سؤال</small></button>`).join("");
   document.querySelectorAll(".tab").forEach((b) => b.onclick = () => {
     cur = b.dataset.k;
+    hud();
     $("srch").value = "";
     secs();
     start();
@@ -343,6 +357,9 @@ function practice() {
     $("again").onclick = start;
     return;
   }
+  try {
+    if (mode == "pr") localStorage.setItem("p3t1_pos", JSON.stringify({ c: cur, i, ids: list.map(qid), t: Date.now(), s: score, a: answered }));
+  } catch (e) {}
   const part = list.slice(i * P, i * P + P), lab = { m: "اختيار من متعدد", t: "صح أو خطأ", f: "أكمل", a: "اكتب ثم اكشف الإجابة" };
   const cards = part.map((q, n) => {
     let body = "";
@@ -370,8 +387,19 @@ function practice() {
     render();
     scrollTo(0, 0);
   };
+  const HOLD = mode == "pr", pend = [], tot = part.length;
+  let nd = 0;
+  const doneOne = () => {
+    nd++;
+    if (nd == tot) {
+      pend.splice(0).forEach((f) => f());
+    }
+  };
   document.querySelectorAll(".qc").forEach((c, n) => {
     const q = part[n], fb = c.querySelector(".fb");
+    const quick = (ok) => {
+      fb.innerHTML = `<div class="ans" style="${ok ? "" : "background:var(--badbg);border-color:var(--bad)"}">${ok ? "إجابة صحيحة ✓" : "إجابة خاطئة ✗"}<br><small>الإجابة الصحيحة والشرح هيظهروا بعد ما تخلّص كل أسئلة الصفحة (${tot})</small></div>`;
+    };
     const fbk = (ok, extra) => {
       fb.innerHTML = `<div class="ans ${en ? "en" : ""}" style="${ok ? "" : "background:var(--badbg);border-color:var(--bad)"}">${ok ? "إجابة صحيحة ✓ " + pick(OKM) : "إجابة خاطئة ✗ " + pick(NOM)}${extra || ""}${why(q)}</div>`;
     };
@@ -384,6 +412,7 @@ function practice() {
         r.style.display = "none";
         answered++;
         score++;
+        doneOne();
       };
     } else if (q.t == "f") {
       let done = 0;
@@ -394,13 +423,20 @@ function practice() {
         if (ok) score++;
         rec(q, ok);
         inp.disabled = true;
-        fbk(ok, ok ? "" : "<br>الإجابة: " + esc(q.a) + '<br><button class="btn ovr" style="margin-top:6px">إجابتي صحيحة بمعنى آخر</button>');
-        const o = fb.querySelector(".ovr");
-        if (o) o.onclick = () => {
-          score++;
-          rec(q, true);
-          fbk(true);
+        const full = () => {
+          fbk(ok, ok ? "" : "<br>الإجابة: " + esc(q.a) + '<br><button class="btn ovr" style="margin-top:6px">إجابتي صحيحة بمعنى آخر</button>');
+          const o = fb.querySelector(".ovr");
+          if (o) o.onclick = () => {
+            score++;
+            rec(q, true);
+            fbk(true);
+          };
         };
+        if (HOLD) {
+          quick(ok);
+          pend.push(full);
+          doneOne();
+        } else full();
       };
       c.querySelector(".ck").onclick = () => fin(check(inp.value, q.a));
       inp.onkeydown = (e) => {
@@ -413,16 +449,24 @@ function practice() {
         if (done) return;
         done = 1;
         const ok = q.t == "m" ? b.dataset.v == q.a : b.dataset.v == "1" == q.a;
-        c.querySelectorAll(".opt").forEach((x) => {
-          x.disabled = true;
-          const good = q.t == "m" ? x.dataset.v == q.a : x.dataset.v == "1" == q.a;
-          if (good) x.classList.add("ok");
-        });
+        const full = () => {
+          c.querySelectorAll(".opt").forEach((x) => {
+            const good = q.t == "m" ? x.dataset.v == q.a : x.dataset.v == "1" == q.a;
+            if (good) x.classList.add("ok");
+          });
+          fbk(ok, q.t == "t" ? q.e ? "<br>" + esc(q.e) : "" : ok ? "" : "<br>الصح: " + esc(q.a));
+        };
+        c.querySelectorAll(".opt").forEach((x) => x.disabled = true);
         if (!ok) b.classList.add("no");
+        else if (HOLD) b.classList.add("ok");
         answered++;
         if (ok) score++;
         rec(q, ok);
-        fbk(ok, q.t == "t" ? q.e ? "<br>" + esc(q.e) : "" : ok ? "" : "<br>الصح: " + esc(q.a));
+        if (HOLD) {
+          quick(ok);
+          pend.push(full);
+          doneOne();
+        } else full();
       });
     }
   });
@@ -664,8 +708,28 @@ $("thm").onclick = () => {
   sv();
 };
 hud();
-secs();
-start();
+try {
+  const ps = JSON.parse(localStorage.getItem("p3t1_pos") || "null");
+  if (ps && D[ps.c] && Date.now() - ps.t < 6 * 36e5) cur = ps.c;
+  secs();
+  tabs();
+  hud();
+  const byId = {};
+  if (ps && ps.c == cur && Date.now() - ps.t < 6 * 36e5) {
+    D[cur].qs.forEach((q) => byId[qid(q)] = q);
+    const L = ps.ids.map((x) => byId[x]).filter(Boolean);
+    if (L.length == ps.ids.length && ps.i > 0 && ps.i * 10 < L.length) {
+      mode = "pr";
+      list = L;
+      i = ps.i;
+      score = ps.s || 0;
+      answered = ps.a || 0;
+      render();
+    } else start();
+  } else start();
+} catch (e) {
+  start();
+}
 $("boot").style.display = "none";
 </script>
 <script>
