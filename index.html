@@ -775,5 +775,28 @@ addEventListener("beforeinstallprompt",function(e){e.preventDefault();ev=e;if(do
 addEventListener("appinstalled",function(){var b=document.getElementById("pwaBar");if(b)b.remove()});
 })();
 </script>
+<script>
+(function(){
+var ua=navigator.userAgent||"";
+if(!/Android/i.test(ua))return;
+if(matchMedia("(display-mode: standalone)").matches)return;
+if(!(/; wv\)|FBAN|FBAV|FB_IAB|Instagram|WhatsApp|Snapchat|TikTok|Line\/|Telegram|GSA\//i.test(ua)))return;
+var KEY="pwa_inapp_hide";
+try{if(Date.now()-(+localStorage.getItem(KEY)||0)<864e5)return}catch(e){}
+function chromeUrl(){var u=location.href.replace(/^https?:\/\//,"").split("#")[0];return"intent://"+u+"#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url="+encodeURIComponent(location.href)+";end"}
+function show(){
+var d=document.createElement("div");d.id="pwaIn";
+d.style.cssText="position:fixed;left:10px;right:10px;bottom:10px;z-index:99998;background:#0f766e;color:#fff;border-radius:14px;padding:14px;direction:rtl;font-family:inherit;box-shadow:0 6px 24px rgba(0,0,0,.3)";
+d.innerHTML='<div style="font-size:16px;font-weight:700;margin-bottom:4px">📲 عايز تثبّت التطبيق على موبايلك؟</div><div style="font-size:14px;opacity:.95;margin-bottom:10px">التثبيت مش بيشتغل من المتصفح الداخلي. افتح الرابط في Chrome.</div><div style="display:flex;gap:8px"><button id="pwaCh" style="flex:1;background:#fff;color:#0f766e;border:0;border-radius:10px;padding:10px;font:inherit;font-weight:700">فتح في Chrome</button><button id="pwaCp" style="flex:1;background:rgba(255,255,255,.2);color:#fff;border:0;border-radius:10px;padding:10px;font:inherit;font-weight:700">نسخ الرابط</button><button id="pwaIx" aria-label="إغلاق" style="background:transparent;color:#fff;border:0;font-size:20px;padding:0 4px">✕</button></div><div id="pwaMsg" style="font-size:13px;margin-top:8px;display:none"></div>';
+document.body.appendChild(d);
+var m=d.querySelector("#pwaMsg");
+function say(t){m.textContent=t;m.style.display="block"}
+d.querySelector("#pwaCh").onclick=function(){location.href=chromeUrl();setTimeout(function(){say("لو ما اتفتحش: اضغط ⋮ (أو ⋯) فوق واختار «فتح في المتصفح» / Open in browser.")},1500)};
+d.querySelector("#pwaCp").onclick=function(){var u=location.href.split("#")[0];function ok(){say("اتنسخ الرابط ✓ افتح Chrome والصقه.")}
+if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u).then(ok,function(){say(u)});else{var t=document.createElement("textarea");t.value=u;document.body.appendChild(t);t.select();try{document.execCommand("copy");ok()}catch(e){say(u)}t.remove()}};
+d.querySelector("#pwaIx").onclick=function(){d.remove();try{localStorage.setItem(KEY,Date.now())}catch(e){}}}
+if(document.body)setTimeout(show,1200);else addEventListener("DOMContentLoaded",function(){setTimeout(show,1200)});
+})();
+</script>
 </body>
 </html>
