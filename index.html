@@ -857,7 +857,7 @@ window.confetti=function(){var c=document.createElement("canvas");c.style.cssTex
 var combo=0,MSG={3:"🔥 3 إجابات صح ورا بعض!",5:"⚡ 5 صح متتالية! انت نار",10:"🏆 10 صح ورا بعض! بطل",15:"👑 15 صح متتالية! أسطورة",20:"🌟 20 صح ورا بعض! مفيش زيك"};
 var oR=window.rec;if(typeof rec=="function"){var orig=rec;window.rec=rec=function(q,ok){orig(q,ok);if(q.t=="a")return;combo=ok?combo+1:0;if(MSG[combo]){toast(MSG[combo]);if(combo>=5)confetti()}}}
 var oS=window.showReview;
-if(document.readyState=="loading")addEventListener("DOMContentLoaded",quote);else quote();
+
 })();
 </script></body>
 </html>
