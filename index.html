@@ -758,5 +758,22 @@ function init(){if(!nm())ask();else flush()}
 if(document.readyState=="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();
 </script>
+<script>
+(function(){
+var ev=null,KEY="pwa_hide";
+function hidden(){try{return Date.now()-(+localStorage.getItem(KEY)||0)<3*864e5}catch(e){return false}}
+if(matchMedia("(display-mode: standalone)").matches||navigator.standalone)return;
+function bar(){
+if(!ev||hidden()||document.getElementById("pwaBar"))return;
+var d=document.createElement("div");d.id="pwaBar";
+d.style.cssText="position:fixed;left:10px;right:10px;bottom:10px;z-index:99998;background:#0f766e;color:#fff;border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:10px;direction:rtl;font-family:inherit;box-shadow:0 6px 24px rgba(0,0,0,.3)";
+d.innerHTML='<div style="flex:1;font-size:15px;font-weight:700">📲 ثبّت التطبيق على موبايلك</div><button id="pwaGo" style="background:#fff;color:#0f766e;border:0;border-radius:10px;padding:9px 14px;font:inherit;font-weight:700">تثبيت</button><button id="pwaX" aria-label="إغلاق" style="background:transparent;color:#fff;border:0;font-size:20px;padding:0 4px">✕</button>';
+document.body.appendChild(d);
+d.querySelector("#pwaGo").onclick=function(){d.remove();ev.prompt();ev.userChoice.then(function(){ev=null})};
+d.querySelector("#pwaX").onclick=function(){d.remove();try{localStorage.setItem(KEY,Date.now())}catch(e){}}}
+addEventListener("beforeinstallprompt",function(e){e.preventDefault();ev=e;if(document.body)bar();else addEventListener("DOMContentLoaded",bar)});
+addEventListener("appinstalled",function(){var b=document.getElementById("pwaBar");if(b)b.remove()});
+})();
+</script>
 </body>
 </html>
