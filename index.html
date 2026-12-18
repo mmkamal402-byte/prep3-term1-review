@@ -378,6 +378,9 @@ function showReview(sec) {
   });
   const nv = $("nx") ? $("nx").parentNode : null;
   nv ? m.insertBefore(d, nv) : m.appendChild(d);
+  const pc = qs.length ? good / qs.length : 0, st = pc >= .9 ? 3 : pc >= .7 ? 2 : pc >= .5 ? 1 : 0;
+  d.insertAdjacentHTML("afterbegin", `<div style="text-align:center;font-size:40px;letter-spacing:6px;margin-bottom:4px">${"⭐".repeat(st)}${"☆".repeat(3 - st)}</div><div style="text-align:center;font-weight:700;color:var(--pri);margin-bottom:8px">${st == 3 ? "ممتاز! انت قدها 🏆" : st == 2 ? "شغل حلو، قرّبت من القمة 💪" : st == 1 ? "بداية كويسة، راجع أخطاءك وهتعلّي 🌱" : "ولا يهمك، راجع الإجابات وجرّب الدرس تاني 💡"}</div>`);
+  if (st >= 2 && window.confetti) confetti();
   setTimeout(() => d.scrollIntoView({ behavior: "smooth", block: "center" }), 200);
 }
 function practice() {
@@ -845,5 +848,16 @@ body{background:#f3f6f4}
 .btn.p{border-radius:14px;padding:12px 18px}.nav .btn{border-radius:14px;padding:12px 20px}
 html[data-theme=dark] body{background:#14181c}html[data-theme=dark] .opt{background:#1d242a;border-color:#2d373f;color:#e7ecef}html[data-theme=dark] .hero .big:not(.p){background:#2a2416;color:#fbbf24}html[data-theme=dark] .sec{background:#22302e}
 </style>
-</body>
+<script>
+(function(){
+var Q=["كل سؤال بتحله النهارده بيقرّبك من الدرجة النهائية 💪","المذاكرة الصغيرة كل يوم أقوى من المذاكرة الكتير مرة واحدة 🌱","الغلط مش فشل، الغلط خطوة للصح 👣","انت أقوى مما تتخيل، كمّل 🚀","ربع ساعة مذاكرة النهارده = ثقة يوم الامتحان ✨","اللي بيتعب النهارده بيفرح يوم النتيجة 🏆","ركّز في سؤال واحد بس… وبعدين اللي بعده 🎯"];
+function day(){var d=new Date();return Math.floor((d-new Date(d.getFullYear(),0,0))/864e5)}
+function quote(){var s=document.querySelector(".wrap .sub");if(!s||document.getElementById("mq"))return;var e=document.createElement("div");e.id="mq";e.style.cssText="margin:0 0 10px;padding:10px 14px;border-radius:14px;background:#fffbeb;border:1px solid #fde68a;color:#92400e;font-weight:700;font-size:14px;text-align:center";e.textContent=Q[day()%Q.length];s.parentNode.insertBefore(e,s.nextSibling)}
+window.confetti=function(){var c=document.createElement("canvas");c.style.cssText="position:fixed;inset:0;pointer-events:none;z-index:99999";c.width=innerWidth;c.height=innerHeight;document.body.appendChild(c);var x=c.getContext("2d"),P=[],C=["#0d9488","#facc15","#ef4444","#3b82f6","#a855f7","#22c55e"];for(var i=0;i<120;i++)P.push({x:Math.random()*c.width,y:-20-Math.random()*c.height*.4,vx:(Math.random()-.5)*3,vy:2+Math.random()*4,r:Math.random()*6.3,s:5+Math.random()*6,c:C[i%C.length]});var t0=Date.now();(function f(){x.clearRect(0,0,c.width,c.height);P.forEach(function(p){p.x+=p.vx;p.y+=p.vy;p.vy+=.05;p.r+=.1;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()});if(Date.now()-t0<2600)requestAnimationFrame(f);else c.remove()})()};
+var combo=0,MSG={3:"🔥 3 إجابات صح ورا بعض!",5:"⚡ 5 صح متتالية! انت نار",10:"🏆 10 صح ورا بعض! بطل",15:"👑 15 صح متتالية! أسطورة",20:"🌟 20 صح ورا بعض! مفيش زيك"};
+var oR=window.rec;if(typeof rec=="function"){var orig=rec;window.rec=rec=function(q,ok){orig(q,ok);if(q.t=="a")return;combo=ok?combo+1:0;if(MSG[combo]){toast(MSG[combo]);if(combo>=5)confetti()}}}
+var oS=window.showReview;
+if(document.readyState=="loading")addEventListener("DOMContentLoaded",quote);else quote();
+})();
+</script></body>
 </html>
