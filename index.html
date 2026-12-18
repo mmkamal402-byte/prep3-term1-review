@@ -316,15 +316,19 @@ function start() {
   if (mode == "fc") return fcStart();
   if (mode == "su") return summary();
   list = sh(filt());
+  if (mode == "pr" && !$("sec").value) {
+    const order = [...new Set(D[cur].qs.map((q) => q.s))];
+    list = order.flatMap((s) => list.filter((q) => q.s == s));
+  }
   if (mode == "sr") {
     const dl = new Set(dueList());
-    list = list.filter((q) => dl.has(q));
+    list = list.filter((q) => dl.has(q) && lessonDone(q.s));
   }
   if (mode == "li") {
     list = filt().filter((q) => !q.d);
     pgN = 0;
   }
-  if (mode == "wr") list = list.filter((q) => S.w[qid(q)]);
+  if (mode == "wr") list = list.filter((q) => S.w[qid(q)] && lessonDone(q.s));
   i = 0;
   score = 0;
   answered = 0;
@@ -345,10 +349,41 @@ function check(inp, ans) {
     return m == n || n.length >= 4 && m.includes(n) && n.length >= 0.6 * m.length || m.length >= 4 && n.includes(m) && m.length >= 0.6 * n.length;
   });
 }
+function lsQs(sec) {
+  return D[cur].qs.filter((q) => q.s == sec && q.t != "a");
+}
+function lessonDone(sec) {
+  S.lq = S.lq || {};
+  return lsQs(sec).every((q) => S.lq[qid(q)]);
+}
+function remain(sec) {
+  S.lq = S.lq || {};
+  return lsQs(sec).filter((q) => !S.lq[qid(q)]).length;
+}
+function showReview(sec) {
+  const m = $("main");
+  if ([...m.querySelectorAll(".rvc")].some((x) => x.dataset.s == sec)) return;
+  const qs = lsQs(sec), bad = qs.filter((q) => S.lq[qid(q)] && !S.lq[qid(q)][0]), good = qs.length - bad.length;
+  const d = document.createElement("div");
+  d.className = "card rvc";
+  d.dataset.s = sec;
+  d.innerHTML = `<div style="font-weight:700;font-size:17px;margin-bottom:6px">🎓 خلّصت «${esc(sec)}»: ${good} صح من ${qs.length}</div>` + (bad.length ? bad.map((q, n) => `<div class="ans" data-n="${n}" style="background:var(--badbg);border-color:var(--bad);margin-top:8px"><b>${esc(q.q)}${q.t == "f" ? " ........" : ""}</b><br>الإجابة الصحيحة: ${esc(q.a)}${why(q)}${q.t == "f" ? '<br><button class="btn ovr2" style="margin-top:6px">إجابتي صحيحة بمعنى آخر</button>' : ""}</div>`).join("") : '<div class="ans">ممتاز! كل إجاباتك صحيحة في هذا الدرس 🌟</div>');
+  d.querySelectorAll(".ovr2").forEach((b) => b.onclick = () => {
+    const row = b.closest(".ans"), q = bad[+row.dataset.n];
+    score++;
+    rec(q, true);
+    row.style.background = "";
+    row.style.borderColor = "";
+    b.remove();
+  });
+  const nv = $("nx") ? $("nx").parentNode : null;
+  nv ? m.insertBefore(d, nv) : m.appendChild(d);
+  setTimeout(() => d.scrollIntoView({ behavior: "smooth", block: "center" }), 200);
+}
 function practice() {
   const m = $("main"), en = D[cur].lang == "en", P = 10, pages = Math.ceil(list.length / P);
   if (!list.length) {
-    m.innerHTML = mode == "wr" ? '<div class="card done"><b>لا أخطاء محفوظة 🎉</b><p>الأسئلة التي تخطئ فيها تظهر هنا حتى تجيبها صح.</p></div>' : mode == "sr" ? '<div class="card done"><b>مفيش مراجعة مستحقة 🎉</b><p>أجب عن أسئلة في التدريب، وهترجع لك هنا في المواعيد المناسبة (بعد يوم وأسبوع وشهر).</p></div>' : '<div class="card">لا توجد أسئلة مطابقة.</div>';
+    m.innerHTML = mode == "wr" ? (D[cur].qs.some((q) => S.w[qid(q)]) ? '<div class="card done"><b>🔒 أخطاؤك هتظهر بعد ما تخلّص الدرس كامل</b><p>كمّل حل أسئلة الدرس اللي غلطت فيه، وبعد ما تخلّصه هتشوف الإجابات الصحيحة وتصحّح.</p></div>' : '<div class="card done"><b>لا أخطاء محفوظة 🎉</b><p>الأسئلة التي تخطئ فيها تظهر هنا حتى تجيبها صح.</p></div>') : mode == "sr" ? '<div class="card done"><b>مفيش مراجعة مستحقة 🎉</b><p>أجب عن أسئلة في التدريب، وهترجع لك هنا في المواعيد المناسبة (بعد يوم وأسبوع وشهر).</p></div>' : '<div class="card">لا توجد أسئلة مطابقة.</div>';
     return;
   }
   if (i >= pages) {
@@ -387,18 +422,12 @@ function practice() {
     render();
     scrollTo(0, 0);
   };
-  const HOLD = mode == "pr", pend = [], tot = part.length;
-  let nd = 0;
-  const doneOne = () => {
-    nd++;
-    if (nd == tot) {
-      pend.splice(0).forEach((f) => f());
-    }
-  };
+  const hold = (q) => mode == "pr" && !lessonDone(q.s);
   document.querySelectorAll(".qc").forEach((c, n) => {
     const q = part[n], fb = c.querySelector(".fb");
     const quick = (ok) => {
-      fb.innerHTML = `<div class="ans" style="${ok ? "" : "background:var(--badbg);border-color:var(--bad)"}">${ok ? "إجابة صحيحة ✓" : "إجابة خاطئة ✗"}<br><small>الإجابة الصحيحة والشرح هيظهروا بعد ما تخلّص كل أسئلة الصفحة (${tot})</small></div>`;
+      const left = remain(q.s);
+      fb.innerHTML = `<div class="ans" style="${ok ? "" : "background:var(--badbg);border-color:var(--bad)"}">${ok ? "إجابة صحيحة ✓" : "إجابة خاطئة ✗"}<br><small>${left ? "الإجابة الصحيحة والشرح هيظهروا بعد ما تخلّص الدرس كامل (باقي " + left + " سؤال في «" + esc(q.s) + "»)" : "خلّصت الدرس ✓ المراجعة تحت 👇"}</small></div>`;
     };
     const fbk = (ok, extra) => {
       fb.innerHTML = `<div class="ans ${en ? "en" : ""}" style="${ok ? "" : "background:var(--badbg);border-color:var(--bad)"}">${ok ? "إجابة صحيحة ✓ " + pick(OKM) : "إجابة خاطئة ✗ " + pick(NOM)}${extra || ""}${why(q)}</div>`;
@@ -412,13 +441,13 @@ function practice() {
         r.style.display = "none";
         answered++;
         score++;
-        doneOne();
       };
     } else if (q.t == "f") {
       let done = 0;
       const inp = c.querySelector(".fi"), fin = (ok) => {
         if (done) return;
         done = 1;
+        const held = hold(q);
         answered++;
         if (ok) score++;
         rec(q, ok);
@@ -432,10 +461,9 @@ function practice() {
             fbk(true);
           };
         };
-        if (HOLD) {
+        if (held) {
           quick(ok);
-          pend.push(full);
-          doneOne();
+          if (lessonDone(q.s)) showReview(q.s);
         } else full();
       };
       c.querySelector(".ck").onclick = () => fin(check(inp.value, q.a));
@@ -448,6 +476,7 @@ function practice() {
       c.querySelectorAll(".opt").forEach((b) => b.onclick = () => {
         if (done) return;
         done = 1;
+        const held = hold(q);
         const ok = q.t == "m" ? b.dataset.v == q.a : b.dataset.v == "1" == q.a;
         const full = () => {
           c.querySelectorAll(".opt").forEach((x) => {
@@ -458,14 +487,13 @@ function practice() {
         };
         c.querySelectorAll(".opt").forEach((x) => x.disabled = true);
         if (!ok) b.classList.add("no");
-        else if (HOLD) b.classList.add("ok");
+        else if (held) b.classList.add("ok");
         answered++;
         if (ok) score++;
         rec(q, ok);
-        if (HOLD) {
+        if (held) {
           quick(ok);
-          pend.push(full);
-          doneOne();
+          if (lessonDone(q.s)) showReview(q.s);
         } else full();
       });
     }
