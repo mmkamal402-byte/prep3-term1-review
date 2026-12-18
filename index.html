@@ -114,7 +114,7 @@ try {
 }
 const GOAL = 10, SESS = 10, LV = [[0, "🌱 مبتدئ"], [50, "⚡ نشيط"], [150, "🚀 متقدم"], [300, "🏅 متميز"], [600, "🏆 بطل"], [1e3, "👑 أسطورة"]];
 const COL = { arabic: "#0d9488", social: "#b45309", science: "#15803d", english: "#2563eb", math: "#7c3aed" };
-const OKM = ["برافو! 👏", "ممتاز 🌟", "شاطر 💪", "صح كده 🎯", "كمّل كده 🔥"], NOM = ["قريب، جرّب تاني 💡", "ولا يهمك، هتلاقيه في «أخطائي» لتراجعه", "الغلط بيعلّم 👍"];
+const OKM = ["برافو! 👏", "ممتاز 🌟", "شاطر 💪", "صح كده 🎯", "كمّل كده 🔥"], NOM = ["قريب 💡", "ولا يهمك، هتصحّحه بعد ما تخلّص الدرس", "الغلط بيعلّم 👍"];
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 function ymd(d) {
   return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
@@ -430,7 +430,7 @@ function practice() {
       fb.innerHTML = `<div class="ans" style="${ok ? "" : "background:var(--badbg);border-color:var(--bad)"}">${ok ? "إجابة صحيحة ✓" : "إجابة خاطئة ✗"}<br><small>${left ? "الإجابة الصحيحة والشرح هيظهروا بعد ما تخلّص الدرس كامل (باقي " + left + " سؤال في «" + esc(q.s) + "»)" : "خلّصت الدرس ✓ المراجعة تحت 👇"}</small></div>`;
     };
     const fbk = (ok, extra) => {
-      fb.innerHTML = `<div class="ans ${en ? "en" : ""}" style="${ok ? "" : "background:var(--badbg);border-color:var(--bad)"}">${ok ? "إجابة صحيحة ✓ " + pick(OKM) : "إجابة خاطئة ✗ " + pick(NOM)}${extra || ""}${why(q)}</div>`;
+      fb.innerHTML = `<div class="ans ${en ? "en" : ""}" style="${ok ? "" : "background:var(--badbg);border-color:var(--bad)"}">${ok ? '<b style="color:#16a34a">إجابة صحيحة ✓</b> ' + pick(OKM) : '<b style="color:#dc2626">إجابة خاطئة ✗</b> ' + pick(NOM)}${extra || ""}${why(q)}</div>`;
     };
     const sp = c.querySelector(".spk");
     if (sp) sp.onclick = () => speak(q.q.replace(/_+|\.{3,}/g, "blank"));
@@ -453,7 +453,7 @@ function practice() {
         rec(q, ok);
         inp.disabled = true;
         const full = () => {
-          fbk(ok, ok ? "" : "<br>الإجابة: " + esc(q.a) + '<br><button class="btn ovr" style="margin-top:6px">إجابتي صحيحة بمعنى آخر</button>');
+          fbk(ok, ok ? "" : '<br>الإجابة الصحيحة: <b style="color:#16a34a">' + esc(q.a) + "</b>" + (held ? "" : '<br><button class="btn ovr" style="margin-top:6px">إجابتي صحيحة بمعنى آخر</button>'));
           const o = fb.querySelector(".ovr");
           if (o) o.onclick = () => {
             score++;
@@ -461,10 +461,8 @@ function practice() {
             fbk(true);
           };
         };
-        if (held) {
-          quick(ok);
-          if (lessonDone(q.s)) showReview(q.s);
-        } else full();
+        full();
+        if (held && lessonDone(q.s)) showReview(q.s);
       };
       c.querySelector(".ck").onclick = () => fin(check(inp.value, q.a));
       inp.onkeydown = (e) => {
@@ -483,7 +481,7 @@ function practice() {
             const good = q.t == "m" ? x.dataset.v == q.a : x.dataset.v == "1" == q.a;
             if (good) x.classList.add("ok");
           });
-          fbk(ok, q.t == "t" ? q.e ? "<br>" + esc(q.e) : "" : ok ? "" : "<br>الصح: " + esc(q.a));
+          fbk(ok, q.t == "t" ? q.e ? "<br>" + esc(q.e) : "" : ok ? "" : '<br>الصح: <b style="color:#16a34a">' + esc(q.a) + "</b>");
         };
         c.querySelectorAll(".opt").forEach((x) => x.disabled = true);
         if (!ok) b.classList.add("no");
@@ -491,10 +489,8 @@ function practice() {
         answered++;
         if (ok) score++;
         rec(q, ok);
-        if (held) {
-          quick(ok);
-          if (lessonDone(q.s)) showReview(q.s);
-        } else full();
+        full();
+        if (held && lessonDone(q.s)) showReview(q.s);
       });
     }
   });
