@@ -415,7 +415,7 @@ function practice() {
     return `<div class="card qc"><div class="sec">${i * P + n + 1}. ${esc(q.s)} · ${lab[q.t]}</div>${q.c ? `<div class="ctx en">${esc(q.c)}</div>` : ""}<div class="q ${en ? "en" : ""}" style="white-space:pre-line">${esc(q.q)}${q.t == "f" ? " ........" : ""}${en ? '<button class="btn spk" title="استمع">🔊</button>' : ""}</div>${imgFor(q)}${body}<div class="fb"></div></div>`;
   }).join("");
   m.innerHTML = `<div class="stat"><span>صفحة ${i + 1} من ${pages}</span><span>النتيجة: ${score}/${answered}</span></div><div class="prog"><i style="width:${100 * i / pages}%"></i></div>${cards}
- <div class="nav"><button class="btn" id="pv">السابق</button><button class="btn p" id="nx">${i == pages - 1 ? "إنهاء" : "التالي"}</button></div>`;
+ <div class="nav"><button class="btn" id="pv">السابق</button><button class="btn p" id="nx" style="flex:2;font-size:16px">${i == pages - 1 ? "إنهاء" : "كمّل الـ10 الجاية ⬅"}</button></div>`;
   $("pv").onclick = () => {
     if (i > 0) {
       i--;
@@ -880,5 +880,13 @@ document.body.appendChild(d);var c=function(){d.remove()};d.querySelector("butto
 function loop(){if(!greet())setTimeout(loop,1000)}
 if(document.readyState=="loading")addEventListener("DOMContentLoaded",function(){setTimeout(loop,600)});else setTimeout(loop,600);
 })();
-</script></body>
+</script><script>
+(function(){var m=document.getElementById("main"),shown=-1;
+function chk(){var qc=m.querySelectorAll(".qc");if(!qc.length)return;var n=0;qc.forEach(function(c){var f=c.querySelector(".fb"),r=c.querySelector(".rv");if((f&&f.innerHTML.trim())||(r&&r.innerHTML.trim()))n++});
+var nx=document.getElementById("nx");if(!nx||n<qc.length)return;var st=m.querySelector(".stat span"),key=st?st.textContent:"";if(shown===key)return;shown=key;
+nx.classList.add("pulse");var t=document.createElement("div");t.className="card";t.style.cssText="text-align:center;background:#ecfdf5;border-color:#16a34a;color:#166534;font-weight:700";t.textContent="🎉 خلّصت الصفحة دي! دوس كمّل وخلّي الحماس شغّال 💪";nx.parentNode.parentNode.insertBefore(t,nx.parentNode);try{nx.scrollIntoView({behavior:"smooth",block:"center"})}catch(e){}}
+m.addEventListener("click",function(){setTimeout(chk,120)});
+var s=document.createElement("style");s.textContent="@keyframes nxp{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}#nx.pulse{animation:nxp 1s ease-in-out infinite}";document.head.appendChild(s)})();
+</script>
+</body>
 </html>
