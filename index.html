@@ -114,8 +114,9 @@ try {
 }
 const GOAL = 10, SESS = 10, LV = [[0, "🌱 مبتدئ"], [50, "⚡ نشيط"], [150, "🚀 متقدم"], [300, "🏅 متميز"], [600, "🏆 بطل"], [1e3, "👑 أسطورة"]];
 const COL = { arabic: "#0d9488", social: "#b45309", science: "#15803d", english: "#2563eb", math: "#7c3aed" };
-const OKM = ["برافو! 👏", "ممتاز 🌟", "شاطر 💪", "صح كده 🎯", "كمّل كده 🔥"], NOM = ["قريب 💡", "ولا يهمك، هتصحّحه بعد ما تخلّص الدرس", "الغلط بيعلّم 👍"];
-const pick = (a) => a[Math.floor(Math.random() * a.length)];
+const OKM = ["برافو يا {n}! 👏", "ممتاز يا {n} 🌟", "شاطر يا {n} 💪", "صح كده يا {n} 🎯", "كمّل كده يا {n} 🔥", "عاش يا {n}! انت قدها 🏆", "الله ينور يا {n} ✨"], NOM = ["ولا يهمك يا {n}، المرة الجاية هتجيبها 💡", "قريب يا {n}، ركّز في الإجابة الصح 👀", "الغلط بيعلّم يا {n} 👍", "متزعلش يا {n}، كل غلطة بتقرّبك من الصح 💪", "معلش يا {n}، هتصحّحه بعد ما تخلّص الدرس 📝"];
+const fname = () => { try { return (localStorage.getItem("p3t1_name") || "").trim().split(/\s+/)[0] || "بطل"; } catch (e) { return "بطل"; } };
+const pick = (a) => String(a[Math.floor(Math.random() * a.length)]).split("{n}").join(fname());
 function ymd(d) {
   return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
 }
@@ -858,6 +859,19 @@ var combo=0,MSG={3:"🔥 3 إجابات صح ورا بعض!",5:"⚡ 5 صح مت�
 var oR=window.rec;if(typeof rec=="function"){var orig=rec;window.rec=rec=function(q,ok){orig(q,ok);if(q.t=="a")return;combo=ok?combo+1:0;if(MSG[combo]){toast(MSG[combo]);if(combo>=5)confetti()}}}
 var oS=window.showReview;
 
+})();
+</script><script>
+(function(){
+var K="p3t1_greet";
+function today(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
+var M=["صباح الفل يا {n} 🌞 يوم جديد وفرصة جديدة، يلا نذاكر!","أهلاً يا {n} 👋 النهارده هنخلّص درس جديد بإذن الله 💪","وحشتنا يا {n} 😊 كمّل من مكان ما وقفت، انت قدها!","يوم جديد يا {n} 🚀 كل سؤال بتحله بيقرّبك من الدرجة النهائية","يا {n}، ربع ساعة مذاكرة النهارده تفرق جامد يوم الامتحان ⏱️"];
+function greet(){var n="";try{n=(localStorage.getItem("p3t1_name")||"").trim().split(/\s+/)[0]}catch(e){}
+if(!n)return false;try{if(localStorage.getItem(K)==today())return true;localStorage.setItem(K,today())}catch(e){}
+var d=document.createElement("div");d.style.cssText="position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:99997;display:flex;align-items:center;justify-content:center;padding:24px;direction:rtl;font-family:inherit";
+d.innerHTML='<div style="background:linear-gradient(135deg,#0f766e,#0e9f8e);color:#fff;border-radius:20px;padding:26px 20px;max-width:340px;width:100%;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.3)"><div style="font-size:44px;margin-bottom:6px">🌟</div><div style="font-size:19px;font-weight:700;line-height:1.7">'+M[new Date().getDate()%M.length].split("{n}").join(n.replace(/[<>&]/g,""))+'</div><button style="margin-top:16px;background:#fff;color:#0f766e;border:0;border-radius:12px;padding:11px 26px;font:inherit;font-weight:700;font-size:16px">يلا نبدأ 💪</button></div>';
+document.body.appendChild(d);var c=function(){d.remove()};d.querySelector("button").onclick=c;d.onclick=function(e){if(e.target==d)c()};return true}
+function loop(){if(!greet())setTimeout(loop,1000)}
+if(document.readyState=="loading")addEventListener("DOMContentLoaded",function(){setTimeout(loop,600)});else setTimeout(loop,600);
 })();
 </script></body>
 </html>
