@@ -939,7 +939,8 @@ function showRes(r){
  h+=rs.map(function(x,n){return '<div class="ans" style="display:flex;justify-content:space-between;'+(x.player==nm?'border-color:var(--pri);':'')+'"><span>'+(["🥇","🥈","🥉"][n]||"")+' '+esc(x.player)+' <small>('+cnt[x.player]+' محاولة)</small></span><b>'+x.score+'/'+x.total+' · '+x.secs+'ث</b></div>'}).join("");
  if(rs.length<2)h+='<div style="color:var(--mut);margin:8px 0">لسه صاحبك ما لعبش. ابعتله الكود '+code+' وارجع حدّث.</div>';
  else if(rs[0].score==rs[1].score&&rs[0].secs==rs[1].secs)h+='<div style="margin:8px 0">تعادل! 🤝</div>';
- else h+='<div style="margin:8px 0;font-weight:800">'+(rs[0].player==nm?"🎉 كسبت!":"💪 حاول تاني")+'</div>';
+ else{var W=["أنت بطل! كأس التحدي ليك 🏆","تاج الفائز على راسك 👑 ما شاء الله عليك!","فزت بجدارة! كمّل كده يا بطل 🌟","مستواك عالي! الكأس من نصيبك 🏆","أداء رائع! أنت ملك التحدي 👑"],L=["مفيش خسارة، في تعلّم! جرّب تاني وهتكسب 💪","قربت جدًا! محاولة كمان والكأس ليك 🔥","البطل الحقيقي مبيستسلمش، العب تاني! 🚀","كل غلطة بتقرّبك للصح، كمّل! 🌱","الفرق بسيط، راجع أخطاءك وارجع أقوى 💡","أنت أقوى مما تتخيل، محاولة كمان بس! ⭐","اللي بيحاول بيوصل، يلا تاني! 🎯"],win=rs[0].player==nm,A=win?W:L;
+  h+=win?'<div style="margin:10px 0;text-align:center"><div style="font-size:64px;line-height:1.1">🏆👑</div><div style="font-weight:800;color:#b45309;font-size:17px;margin-top:6px">'+A[Math.floor(Math.random()*A.length)]+'</div></div>':'<div style="margin:10px 0;text-align:center"><div style="font-size:40px">💪</div><div style="font-weight:800;font-size:16px;margin-top:6px">'+A[Math.floor(Math.random()*A.length)]+'</div></div>'}
  h+='<button class="btn" id="chRef">🔄 حدّث</button> <button class="btn p" id="chAgain">🔁 العب تاني</button> <button class="btn" id="chBack">تحدي جديد</button>';
  M(h);
  $("chRef").onclick=function(){rpc("get_challenge",{p_code:code}).then(showRes)};
