@@ -61,6 +61,7 @@ details.card summary{cursor:pointer;font-size:16px}details.card ul{padding-inlin
 <div class="hud" id="hud"></div><div class="prog"><i id="gp"></i></div>
 <div class="tabs" id="tabs"></div>
 <div class="hero"><button class="big p" id="hStudy">📖 ابدأ مذاكرة</button><button class="big" id="hTest">⏱️ اختبر نفسي</button></div>
+<div class="card" id="chCard" style="text-align:center;margin:8px 0;border:2px dashed var(--pri)"><div style="font-weight:800;margin-bottom:4px">⚔️ عايز تتحدى صديقك؟</div><div style="font-size:13px;color:var(--mut);margin-bottom:8px">اضغط زر التحدي وابعت الكود لصديقك، وتتنافسوا مين يجاوب صح أكتر</div><button class="btn p" id="hCh2" style="margin-top:8px">⚔️ ابدأ التحدي</button></div>
 <div class="hero2"><button class="btn" id="hFc">🃏 بطاقات حفظ</button><button class="btn" id="hSr">🔁 مراجعة ذكية <span id="sc"></span></button><button class="btn" id="hSu">📄 ورقة المراجعة</button><button class="btn" id="hCh">⚔️ تحدي صديق</button></div>
 <button class="btn" id="more" style="width:100%">⚙️ المزيد: فلترة، أخطائي، تقدمي، القائمة</button>
 <div class="adv" id="adv" hidden>
@@ -719,7 +720,7 @@ $("mEx").onclick = () => setMode("ex");
 $("mWr").onclick = () => setMode("wr");
 $("mPg").onclick = () => setMode("pg");
 $("mLi").onclick = () => setMode("li");
-$("hCh").onclick = () => { window.chList = null; setMode("ch"); };
+$("hCh").onclick = $("hCh2").onclick = () => { window.chList = null; setMode("ch"); scrollTo(0, 0); };
 $("hStudy").onclick = () => setMode("pr");
 $("hTest").onclick = () => setMode("ex");
 $("more").onclick = () => {
@@ -916,8 +917,7 @@ window.chHome=function(){
   if(c.length!=4){$("chErr").textContent="الكود ٤ أرقام";return}
   rpc("get_challenge",{p_code:c}).then(function(r){
    if(!r){$("chErr").textContent="الكود غلط";return}
-   if(r.results.some(function(x){return x.player==nm})){code=c;return showRes(r)}
-   if(D[r.subj]){cur=r.subj;try{hud();tabs()}catch(e){}}
+      if(D[r.subj]){cur=r.subj;try{hud();tabs()}catch(e){}}
    code=c;runCh(r.qids);
   }).catch(function(){$("chErr").textContent="تعذر الاتصال، جرّب تاني"});
  };
@@ -932,14 +932,18 @@ function runCh(ids){
  $("chGo").onclick=function(){start()};
 }
 function showRes(r){
- var nm=who(),rs=r.results,h='<div style="font-size:20px;font-weight:800;margin-bottom:8px">🏆 نتيجة التحدي '+code+'</div>';
- h+=rs.map(function(x,n){return '<div class="ans" style="display:flex;justify-content:space-between;'+(x.player==nm?'border-color:var(--pri);':'')+'"><span>'+["🥇","🥈","🥉"][n]+' '+esc(x.player)+'</span><b>'+x.score+'/'+x.total+' · '+x.secs+'ث</b></div>'}).join("");
+ var nm=who(),all=r.results,best={},cnt={};
+ all.forEach(function(x){cnt[x.player]=(cnt[x.player]||0)+1;var o=best[x.player];if(!o||x.score>o.score||(x.score==o.score&&x.secs<o.secs))best[x.player]=x});
+ var rs=Object.keys(best).map(function(k){return best[k]}).sort(function(a,b){return b.score-a.score||a.secs-b.secs});
+ var h='<div style="font-size:20px;font-weight:800;margin-bottom:4px">🏆 نتيجة التحدي '+code+'</div><div style="color:var(--mut);font-size:12px;margin-bottom:8px">بتتحسب أحسن محاولة لكل لاعب</div>';
+ h+=rs.map(function(x,n){return '<div class="ans" style="display:flex;justify-content:space-between;'+(x.player==nm?'border-color:var(--pri);':'')+'"><span>'+(["🥇","🥈","🥉"][n]||"")+' '+esc(x.player)+' <small>('+cnt[x.player]+' محاولة)</small></span><b>'+x.score+'/'+x.total+' · '+x.secs+'ث</b></div>'}).join("");
  if(rs.length<2)h+='<div style="color:var(--mut);margin:8px 0">لسه صاحبك ما لعبش. ابعتله الكود '+code+' وارجع حدّث.</div>';
  else if(rs[0].score==rs[1].score&&rs[0].secs==rs[1].secs)h+='<div style="margin:8px 0">تعادل! 🤝</div>';
  else h+='<div style="margin:8px 0;font-weight:800">'+(rs[0].player==nm?"🎉 كسبت!":"💪 حاول تاني")+'</div>';
- h+='<button class="btn" id="chRef">🔄 حدّث</button> <button class="btn p" id="chBack">تحدي جديد</button>';
+ h+='<button class="btn" id="chRef">🔄 حدّث</button> <button class="btn p" id="chAgain">🔁 العب تاني</button> <button class="btn" id="chBack">تحدي جديد</button>';
  M(h);
  $("chRef").onclick=function(){rpc("get_challenge",{p_code:code}).then(showRes)};
+ $("chAgain").onclick=function(){start()};
  $("chBack").onclick=function(){window.chList=null;code=null;chHome()};
 }
 window.chDone=function(){
