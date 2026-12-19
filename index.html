@@ -61,7 +61,7 @@ details.card summary{cursor:pointer;font-size:16px}details.card ul{padding-inlin
 <div class="hud" id="hud"></div><div class="prog"><i id="gp"></i></div>
 <div class="tabs" id="tabs"></div>
 <div class="hero"><button class="big p" id="hStudy">📖 ابدأ مذاكرة</button><button class="big" id="hTest">⏱️ اختبر نفسي</button></div>
-<div class="hero2"><button class="btn" id="hFc">🃏 بطاقات حفظ</button><button class="btn" id="hSr">🔁 مراجعة ذكية <span id="sc"></span></button><button class="btn" id="hSu">📄 ورقة المراجعة</button></div>
+<div class="hero2"><button class="btn" id="hFc">🃏 بطاقات حفظ</button><button class="btn" id="hSr">🔁 مراجعة ذكية <span id="sc"></span></button><button class="btn" id="hSu">📄 ورقة المراجعة</button><button class="btn" id="hCh">⚔️ تحدي صديق</button></div>
 <button class="btn" id="more" style="width:100%">⚙️ المزيد: فلترة، أخطائي، تقدمي، القائمة</button>
 <div class="adv" id="adv" hidden>
 <div class="bar"><select id="sec"></select><select id="typ"><option value="">كل أنواع الأسئلة</option><option value="m">اختيار من متعدد</option><option value="t">صح أو خطأ</option><option value="f">أكمل (اكتب الإجابة)</option><option value="a">اكتب ثم اكشف الإجابة</option></select><input type="search" id="srch" placeholder="ابحث في الأسئلة"></div>
@@ -271,9 +271,10 @@ function wcount() {
 }
 function setMode(m) {
   mode = m;
-  [["pr", "mPr"], ["ex", "mEx"], ["wr", "mWr"], ["pg", "mPg"], ["li", "mLi"], ["fc", "hFc"], ["su", "hSu"], ["sr", "hSr"]].forEach(([a, b]) => $(b).classList.toggle("on", a == m));
+  [["pr", "mPr"], ["ex", "mEx"], ["wr", "mWr"], ["pg", "mPg"], ["li", "mLi"], ["fc", "hFc"], ["su", "hSu"], ["sr", "hSr"], ["ch", "hCh"]].forEach(([a, b]) => $(b).classList.toggle("on", a == m));
   start();
 }
+var chT0 = 0;
 const D = {};
 for (const k in D0) {
   const o = D0[k], items = [];
@@ -318,6 +319,7 @@ function start() {
   if (mode == "pg") return progress();
   if (mode == "fc") return fcStart();
   if (mode == "su") return summary();
+  if (mode == "ch") { if (!window.chList) return chHome(); list = chList; i = 0; score = 0; answered = 0; chT0 = Date.now(); return render(); }
   list = sh(filt());
   if (mode == "pr" && !$("sec").value) {
     const order = [...new Set(D[cur].qs.map((q) => q.s))];
@@ -338,7 +340,7 @@ function start() {
   render();
 }
 function render() {
-  mode == "pr" || mode == "wr" || mode == "sr" ? practice() : listing();
+  mode == "pr" || mode == "wr" || mode == "sr" || mode == "ch" ? practice() : listing();
 }
 function mnum(x) {
   return String(x).replace(/[\u2066\u2069\s]/g, "").replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[٫,]/g, ".").replace("−", "-");
@@ -393,6 +395,7 @@ function practice() {
     return;
   }
   if (i >= pages) {
+    if (mode == "ch") return chDone();
     const p = Math.round(100 * score / Math.max(1, answered));
     m.innerHTML = `<div class="card done"><b>${score} / ${answered}</b><div>نسبة ${p}%</div><p>${p >= 85 ? "ممتاز! 🌟" : p >= 60 ? "جيد، راجع أخطائك 👍" : "محتاج مراجعة تانية، متيأسش 💪"}</p><button class="btn p" id="again">إعادة بترتيب جديد ➜</button></div>`;
     $("again").onclick = start;
@@ -716,6 +719,7 @@ $("mEx").onclick = () => setMode("ex");
 $("mWr").onclick = () => setMode("wr");
 $("mPg").onclick = () => setMode("pg");
 $("mLi").onclick = () => setMode("li");
+$("hCh").onclick = () => { window.chList = null; setMode("ch"); };
 $("hStudy").onclick = () => setMode("pr");
 $("hTest").onclick = () => setMode("ex");
 $("more").onclick = () => {
@@ -887,6 +891,63 @@ var nx=document.getElementById("nx");if(!nx||n<qc.length)return;var st=m.querySe
 nx.classList.add("pulse");var t=document.createElement("div");t.className="card";t.style.cssText="text-align:center;background:#ecfdf5;border-color:#16a34a;color:#166534;font-weight:700";t.textContent="🎉 خلّصت الصفحة دي! دوس كمّل وخلّي الحماس شغّال 💪";nx.parentNode.parentNode.insertBefore(t,nx.parentNode);try{nx.scrollIntoView({behavior:"smooth",block:"center"})}catch(e){}}
 m.addEventListener("click",function(){setTimeout(chk,120)});
 var s=document.createElement("style");s.textContent="@keyframes nxp{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}#nx.pulse{animation:nxp 1s ease-in-out infinite}";document.head.appendChild(s)})();
+</script>
+
+<script>
+(function(){
+var U="https://nyfronxhazbqohavflvk.supabase.co/rest/v1/rpc/",K="sb_publishable_BHTJOhREcPmJhlEAkIBMlQ_z9eGnMW0";
+function rpc(f,b){return fetch(U+f,{method:"POST",headers:{"Content-Type":"application/json",apikey:K,Authorization:"Bearer "+K},body:JSON.stringify(b)}).then(function(r){if(!r.ok)throw 0;return r.json()})}
+function who(){try{return localStorage.getItem("p3t1_name")||""}catch(e){return ""}}
+var code=null;
+function M(h){$("main").innerHTML='<div class="card" style="text-align:center">'+h+'</div>';scrollTo(0,0)}
+function pool(){return D[cur].qs.filter(function(q){return q.t!="a"&&!q.d&&!q.im})}
+window.chHome=function(){
+ var nm=who();
+ M('<div style="font-size:20px;font-weight:800;margin-bottom:6px">⚔️ تحدي صديق</div><div style="color:var(--mut);font-size:14px;margin-bottom:12px">١٠ أسئلة من «'+esc(D[cur].name)+'». اللي يجاوب صح أكتر يكسب!</div><button class="btn p" id="chNew" style="width:100%;font-size:16px;margin-bottom:10px">🎯 ابدأ تحدي جديد</button><div style="margin:8px 0;color:var(--mut)">أو ادخل كود صاحبك</div><input id="chIn" inputmode="numeric" maxlength="4" placeholder="٤ أرقام" class="fi" style="text-align:center;font-size:20px;max-width:160px"><div><button class="btn" id="chJoin" style="margin-top:8px">ادخل التحدي</button></div><div id="chErr" style="color:#dc2626;margin-top:8px"></div>');
+ $("chNew").onclick=function(){
+  if(!nm){$("chErr").textContent="اكتب اسمك الأول (حدّث الصفحة وسجّل اسمك)";return}
+  var ids=sh(pool()).slice(0,10).map(qid);
+  $("chNew").disabled=true;$("chNew").textContent="جارٍ الإنشاء…";
+  rpc("create_challenge",{p_subj:cur,p_qids:ids,p_name:nm}).then(function(c){code=c;runCh(ids)}).catch(function(){$("chNew").disabled=false;$("chNew").textContent="🎯 ابدأ تحدي جديد";$("chErr").textContent="تعذر الاتصال، جرّب تاني"});
+ };
+ $("chJoin").onclick=function(){
+  var c=($("chIn").value||"").replace(/[٠-٩]/g,function(d){return "٠١٢٣٤٥٦٧٨٩".indexOf(d)}).trim();
+  if(!nm){$("chErr").textContent="سجّل اسمك الأول";return}
+  if(c.length!=4){$("chErr").textContent="الكود ٤ أرقام";return}
+  rpc("get_challenge",{p_code:c}).then(function(r){
+   if(!r){$("chErr").textContent="الكود غلط";return}
+   if(r.results.some(function(x){return x.player==nm})){code=c;return showRes(r)}
+   if(D[r.subj]){cur=r.subj;try{hud();tabs()}catch(e){}}
+   code=c;runCh(r.qids);
+  }).catch(function(){$("chErr").textContent="تعذر الاتصال، جرّب تاني"});
+ };
+};
+function runCh(ids){
+ var m={};D[cur].qs.forEach(function(q){m[qid(q)]=q});
+ var l=ids.map(function(x){return m[x]}).filter(Boolean);
+ if(l.length<3){M("الأسئلة مش متاحة في النسخة دي، حدّث الصفحة");return}
+ window.chList=l;
+ M('<div style="font-size:18px;font-weight:800">كود التحدي: <span style="font-size:28px;letter-spacing:4px;color:var(--pri)">'+code+'</span></div><div style="color:var(--mut);margin:8px 0">ابعت الكود لصاحبك عشان يدخل نفس الأسئلة</div><button class="btn" id="chShare">📤 شارك الكود</button> <button class="btn p" id="chGo" style="font-size:16px">يلا نبدأ ▶</button>');
+ $("chShare").onclick=function(){var t="تحداني في مراجعة "+D[cur].name+"! ادخل ⚔️ تحدي صديق واكتب الكود "+code+"  "+location.href.split("#")[0];if(navigator.share)navigator.share({text:t}).catch(function(){});else if(navigator.clipboard){navigator.clipboard.writeText(t);$("chShare").textContent="✓ اتنسخ"}};
+ $("chGo").onclick=function(){start()};
+}
+function showRes(r){
+ var nm=who(),rs=r.results,h='<div style="font-size:20px;font-weight:800;margin-bottom:8px">🏆 نتيجة التحدي '+code+'</div>';
+ h+=rs.map(function(x,n){return '<div class="ans" style="display:flex;justify-content:space-between;'+(x.player==nm?'border-color:var(--pri);':'')+'"><span>'+["🥇","🥈","🥉"][n]+' '+esc(x.player)+'</span><b>'+x.score+'/'+x.total+' · '+x.secs+'ث</b></div>'}).join("");
+ if(rs.length<2)h+='<div style="color:var(--mut);margin:8px 0">لسه صاحبك ما لعبش. ابعتله الكود '+code+' وارجع حدّث.</div>';
+ else if(rs[0].score==rs[1].score&&rs[0].secs==rs[1].secs)h+='<div style="margin:8px 0">تعادل! 🤝</div>';
+ else h+='<div style="margin:8px 0;font-weight:800">'+(rs[0].player==nm?"🎉 كسبت!":"💪 حاول تاني")+'</div>';
+ h+='<button class="btn" id="chRef">🔄 حدّث</button> <button class="btn p" id="chBack">تحدي جديد</button>';
+ M(h);
+ $("chRef").onclick=function(){rpc("get_challenge",{p_code:code}).then(showRes)};
+ $("chBack").onclick=function(){window.chList=null;code=null;chHome()};
+}
+window.chDone=function(){
+ var secs=Math.round((Date.now()-chT0)/1000),nm=who();
+ M("جارٍ حفظ نتيجتك…");
+ rpc("submit_challenge",{p_code:code,p_name:nm,p_score:score,p_total:window.chList.length,p_secs:secs}).catch(function(){}).then(function(){return rpc("get_challenge",{p_code:code})}).then(showRes).catch(function(){M("تعذر الاتصال. نتيجتك: "+score+"/"+window.chList.length)});
+};
+})();
 </script>
 </body>
 </html>
