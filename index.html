@@ -460,6 +460,7 @@ function practice() {
         const held = hold(q);
         answered++;
         if (ok) score++;
+        window.GV = inp.value;
         rec(q, ok);
         inp.disabled = true;
         const full = () => {
@@ -498,6 +499,7 @@ function practice() {
         else if (held) b.classList.add("ok");
         answered++;
         if (ok) score++;
+        window.GV = b.textContent;
         rec(q, ok);
         full();
         if (held && lessonDone(q.s)) showReview(q.s);
@@ -569,6 +571,7 @@ function examEnd() {
     if (a !== void 0 && a !== "") ok = q.t == "m" ? a === q.a : q.t == "t" ? a === 1 == q.a : check(a, q.a);
     if (ok) sc++;
     else wr.push([q, a]);
+    window.GV = q.t == "t" ? (a === 1 ? "صح" : a === 0 ? "خطأ" : "") : (a == null ? "" : String(a));
     rec(q, ok);
   });
   S.ex.push({ k: cur, s: sc, t: ex.qs.length, d: Date.now() });
@@ -778,7 +781,7 @@ function qset(a){try{localStorage.setItem(QK,JSON.stringify(a.slice(-300)))}catc
 function flush(){var a=qget();if(!a.length||!nm())return;qset([]);a.forEach(function(it){call(it.f,it.b).catch(function(){var c=qget();c.push(it);qset(c)})})}
 function send(f,b){call(f,b).catch(function(){var c=qget();c.push({f:f,b:b});qset(c)})}
 window.trk=function(q,ok){var n=nm();if(!n)return;lastAct=Date.now();
-send("log_event",{p_student:n+" · ٣ إعدادي",p_subj:(D[cur]&&D[cur].name)||cur,p_sec:q.s||"",p_qtype:q.t||"",p_qtext:q.q||"",p_qans:q.a||"",p_ok:!!ok})};
+send("log_event",{p_student:n+" · ٣ إعدادي",p_subj:(D[cur]&&D[cur].name)||cur,p_sec:q.s||"",p_qtype:q.t||"",p_qtext:q.q||"",p_qans:q.a||"",p_ok:!!ok,p_given:ok?null:String(window.GV||"").slice(0,300)||null});window.GV=""};
 var lastAct=Date.now();
 ["click","keydown","touchstart","scroll"].forEach(function(e){addEventListener(e,function(){lastAct=Date.now()},{passive:true})});
 setInterval(function(){var n=nm();if(!n||document.hidden||Date.now()-lastAct>60000)return;send("log_time",{p_student:n+" · ٣ إعدادي",p_secs:30})},30000);
