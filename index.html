@@ -323,6 +323,7 @@ function start() {
   if (mode == "ch") { if (!window.chList) return chHome(); list = chList; i = 0; score = 0; answered = 0; chT0 = Date.now(); return render(); }
   list = sh(filt());
   window._solvedHid = 0;
+  window._solvedSub = D[cur].qs.filter((q) => S.lq && S.lq[qid(q)]).length;
   if (mode == "pr") {
     S.lq = S.lq || {};
     const nd = list.filter((q) => !S.lq[qid(q)]);
@@ -397,9 +398,9 @@ function showReview(sec) {
   setTimeout(() => d.scrollIntoView({ behavior: "smooth", block: "center" }), 200);
 }
 function clearSolved() {
-  if (!confirm("مسح حل الأسئلة (الصح والغلط) وإعادتها من جديد؟")) return;
+  if (!confirm("مسح حل كل أسئلة " + D[cur].name + " (الصح والغلط) وإعادتها من جديد؟")) return;
   S.lq = S.lq || {};
-  filt().forEach((q) => {
+  D[cur].qs.forEach((q) => {
     const k = qid(q);
     delete S.lq[k];
   });
@@ -409,7 +410,7 @@ function clearSolved() {
 function practice() {
   const m = $("main"), en = D[cur].lang == "en", P = 10, pages = Math.ceil(list.length / P);
   if (!list.length && mode == "pr" && window._solvedHid > 0) {
-    m.innerHTML = '<div class="card done"><b>🎉 حليت كل الأسئلة دي (' + window._solvedHid + ')</b><p>الأسئلة اللي جاوبتها (صح أو غلط) بتفضل محفوظة ومش بتظهر تاني، وأخطاؤك في «راجع أخطائك». اضغط «مسح الحل» لو عايز تعيدها.</p><button class="btn p" onclick="clearSolved()">🧹 مسح الحل</button></div>';
+    m.innerHTML = '<div class="card done"><b>🎉 حليت كل الأسئلة دي (' + window._solvedHid + ')</b><p>الأسئلة اللي جاوبتها (صح أو غلط) بتفضل محفوظة ومش بتظهر تاني، وأخطاؤك في «راجع أخطائك». اضغط «مسح حل المادة» لو عايز تعيدها.</p><button class="btn p" onclick="clearSolved()">🧹 مسح حل المادة</button></div>';
     return;
   }
   if (!list.length) {
@@ -439,7 +440,7 @@ function practice() {
     } else body = `<button class="btn p rev">اكشف الإجابة</button><div class="rv"></div>`;
     return `<div class="card qc"><div class="sec">${i * P + n + 1}. ${esc(q.s)} · ${lab[q.t]}</div>${q.c ? `<div class="ctx en">${esc(q.c)}</div>` : ""}<div class="q ${en ? "en" : ""}" style="white-space:pre-line">${esc(q.q)}${q.t == "f" ? " ........" : ""}${en ? '<button class="btn spk" title="استمع">🔊</button>' : ""}</div>${imgFor(q)}${body}<div class="fb"></div></div>`;
   }).join("");
-  m.innerHTML = `<div class="stat"><span>صفحة ${i + 1} من ${pages}</span><span>النتيجة: ${score}/${answered}</span>${mode == "pr" && window._solvedHid ? `<span>✔ محلول ${window._solvedHid} <button class="btn" style="padding:2px 8px;font-size:12px" onclick="clearSolved()">🧹 مسح الحل</button></span>` : ""}</div><div class="prog"><i style="width:${100 * i / pages}%"></i></div>${cards}
+  m.innerHTML = `<div class="stat"><span>صفحة ${i + 1} من ${pages}</span><span>النتيجة: ${score}/${answered}</span>${mode == "pr" && window._solvedSub ? `<span>✔ محلول ${window._solvedSub} <button class="btn" style="padding:2px 8px;font-size:12px" onclick="clearSolved()">🧹 مسح حل المادة</button></span>` : ""}</div><div class="prog"><i style="width:${100 * i / pages}%"></i></div>${cards}
  <div class="nav"><button class="btn" id="pv">السابق</button><button class="btn p" id="nx" style="flex:2;font-size:16px">${i == pages - 1 ? "إنهاء" : "كمّل الـ10 الجاية ⬅"}</button></div>`;
   $("pv").onclick = () => {
     if (i > 0) {
