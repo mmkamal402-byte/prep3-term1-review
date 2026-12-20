@@ -369,19 +369,25 @@ function osa(a, b) {
   return d[a.length][b.length];
 }
 function fzTok(s) {
-  return s.split(" ").filter((t) => t && !FZ_STOP.has(t)).map((t) => t.indexOf("ال") == 0 && t.length - 2 >= 4 ? t.slice(2) : t);
+  return s.split(" ").filter((t) => t && !FZ_STOP.has(t)).map((t) => {
+    const r = t.replace(/^(?:وبال|وال|بال|كال|فال|لل|ال|و)/, "");
+    return [t, r.length >= 3 ? r : t];
+  });
 }
-function fzEq(a, b) {
+function fzEq1(a, b) {
   if (a == b) return true;
   if (a.length < 4 || b.length < 4 || /[0-9]/.test(a + b)) return false;
   return osa(a, b) <= (Math.min(a.length, b.length) >= 7 ? 2 : 1);
+}
+function fzEq(a, b) {
+  return fzEq1(a[0], b[0]) || fzEq1(a[1], b[1]);
 }
 function fz(n, m) {
   const A = fzTok(n), B = fzTok(m);
   if (!A.length || !B.length) return false;
   if (!B.every((b) => A.some((a) => fzEq(a, b)))) return false;
   const ex = A.filter((a) => !B.some((b) => fzEq(a, b)));
-  return ex.length <= 1 && !ex.some((t) => FZ_NEG.has(t)) && !A.some((a) => FZ_NEG.has(a)) == !B.some((b) => FZ_NEG.has(b));
+  return ex.length <= 1 && !ex.some((t) => FZ_NEG.has(t)) && !A.some((a) => FZ_NEG.has(a[0])) == !B.some((b) => FZ_NEG.has(b[0]));
 }
 function check(inp, ans) {
   if (cur == "math") return mnum(inp) == mnum(ans);
