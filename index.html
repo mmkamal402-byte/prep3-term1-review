@@ -354,13 +354,42 @@ function render() {
 function mnum(x) {
   return String(x).replace(/[\u2066\u2069\s]/g, "").replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[٫,]/g, ".").replace("−", "-");
 }
+const FZ_STOP = new Set(["من", "في", "علي", "الي", "عن", "هو", "هي", "ان", "التي", "الذي", "هذا", "هذه"]), FZ_NEG = new Set(["لا", "ليس", "ليست", "غير", "لم", "لن", "ما"]);
+function osa(a, b) {
+  const d = [];
+  for (let i = 0; i <= a.length; i++) {
+    d[i] = [i];
+  }
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) {
+    const c = a[i - 1] == b[j - 1] ? 0 : 1;
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + c);
+    if (i > 1 && j > 1 && a[i - 1] == b[j - 2] && a[i - 2] == b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+  }
+  return d[a.length][b.length];
+}
+function fzTok(s) {
+  return s.split(" ").filter((t) => t && !FZ_STOP.has(t)).map((t) => t.indexOf("ال") == 0 && t.length - 2 >= 4 ? t.slice(2) : t);
+}
+function fzEq(a, b) {
+  if (a == b) return true;
+  if (a.length < 4 || b.length < 4 || /[0-9]/.test(a + b)) return false;
+  return osa(a, b) <= (Math.min(a.length, b.length) >= 7 ? 2 : 1);
+}
+function fz(n, m) {
+  const A = fzTok(n), B = fzTok(m);
+  if (!A.length || !B.length) return false;
+  if (!B.every((b) => A.some((a) => fzEq(a, b)))) return false;
+  const ex = A.filter((a) => !B.some((b) => fzEq(a, b)));
+  return ex.length <= 1 && !ex.some((t) => FZ_NEG.has(t)) && !A.some((a) => FZ_NEG.has(a)) == !B.some((b) => FZ_NEG.has(b));
+}
 function check(inp, ans) {
   if (cur == "math") return mnum(inp) == mnum(ans);
   const n = norm(inp);
   if (!n) return false;
   return ans.split(/\s*(?:\/|،|\bأو\b)\s*/).some((x) => {
     const m = norm(x);
-    return m == n || n.length >= 4 && m.includes(n) && n.length >= 0.6 * m.length || m.length >= 4 && n.includes(m) && m.length >= 0.6 * n.length;
+    return m == n || n.length >= 4 && m.includes(n) && n.length >= 0.6 * m.length || m.length >= 4 && n.includes(m) && m.length >= 0.6 * n.length || D[cur].lang != "en" && fz(n, m);
   });
 }
 function lsQs(sec) {
