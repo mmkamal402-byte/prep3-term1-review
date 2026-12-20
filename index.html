@@ -322,6 +322,13 @@ function start() {
   if (mode == "su") return summary();
   if (mode == "ch") { if (!window.chList) return chHome(); list = chList; i = 0; score = 0; answered = 0; chT0 = Date.now(); return render(); }
   list = sh(filt());
+  window._solvedHid = 0;
+  if (mode == "pr") {
+    S.lq = S.lq || {};
+    const nd = list.filter((q) => !(S.lq[qid(q)] && S.lq[qid(q)][0]));
+    window._solvedHid = list.length - nd.length;
+    list = nd;
+  }
   if (mode == "pr" && !$("sec").value) {
     const order = [...new Set(D[cur].qs.map((q) => q.s))];
     list = order.flatMap((s) => list.filter((q) => q.s == s));
@@ -389,8 +396,22 @@ function showReview(sec) {
   if (st >= 2 && window.confetti) confetti();
   setTimeout(() => d.scrollIntoView({ behavior: "smooth", block: "center" }), 200);
 }
+function clearSolved() {
+  if (!confirm("مسح حل الأسئلة المحلولة وإعادتها من جديد؟")) return;
+  S.lq = S.lq || {};
+  filt().forEach((q) => {
+    const k = qid(q);
+    if (S.lq[k] && S.lq[k][0]) delete S.lq[k];
+  });
+  sv();
+  start();
+}
 function practice() {
   const m = $("main"), en = D[cur].lang == "en", P = 10, pages = Math.ceil(list.length / P);
+  if (!list.length && mode == "pr" && window._solvedHid > 0) {
+    m.innerHTML = '<div class="card done"><b>🎉 حليت كل الأسئلة دي (' + window._solvedHid + ')</b><p>الأسئلة المحلولة بتفضل محفوظة ومش بتظهر تاني. اضغط «مسح الحل» لو عايز تعيدها.</p><button class="btn p" onclick="clearSolved()">🧹 مسح الحل</button></div>';
+    return;
+  }
   if (!list.length) {
     m.innerHTML = mode == "wr" ? (D[cur].qs.some((q) => S.w[qid(q)]) ? '<div class="card done"><b>🔒 أخطاؤك هتظهر بعد ما تخلّص الدرس كامل</b><p>كمّل حل أسئلة الدرس اللي غلطت فيه، وبعد ما تخلّصه هتشوف الإجابات الصحيحة وتصحّح.</p></div>' : '<div class="card done"><b>لا أخطاء محفوظة 🎉</b><p>الأسئلة التي تخطئ فيها تظهر هنا حتى تجيبها صح.</p></div>') : mode == "sr" ? '<div class="card done"><b>مفيش مراجعة مستحقة 🎉</b><p>أجب عن أسئلة في التدريب، وهترجع لك هنا في المواعيد المناسبة (بعد يوم وأسبوع وشهر).</p></div>' : '<div class="card">لا توجد أسئلة مطابقة.</div>';
     return;
@@ -418,7 +439,7 @@ function practice() {
     } else body = `<button class="btn p rev">اكشف الإجابة</button><div class="rv"></div>`;
     return `<div class="card qc"><div class="sec">${i * P + n + 1}. ${esc(q.s)} · ${lab[q.t]}</div>${q.c ? `<div class="ctx en">${esc(q.c)}</div>` : ""}<div class="q ${en ? "en" : ""}" style="white-space:pre-line">${esc(q.q)}${q.t == "f" ? " ........" : ""}${en ? '<button class="btn spk" title="استمع">🔊</button>' : ""}</div>${imgFor(q)}${body}<div class="fb"></div></div>`;
   }).join("");
-  m.innerHTML = `<div class="stat"><span>صفحة ${i + 1} من ${pages}</span><span>النتيجة: ${score}/${answered}</span></div><div class="prog"><i style="width:${100 * i / pages}%"></i></div>${cards}
+  m.innerHTML = `<div class="stat"><span>صفحة ${i + 1} من ${pages}</span><span>النتيجة: ${score}/${answered}</span>${mode == "pr" && window._solvedHid ? `<span>✔ محلول ${window._solvedHid} <button class="btn" style="padding:2px 8px;font-size:12px" onclick="clearSolved()">🧹 مسح الحل</button></span>` : ""}</div><div class="prog"><i style="width:${100 * i / pages}%"></i></div>${cards}
  <div class="nav"><button class="btn" id="pv">السابق</button><button class="btn p" id="nx" style="flex:2;font-size:16px">${i == pages - 1 ? "إنهاء" : "كمّل الـ10 الجاية ⬅"}</button></div>`;
   $("pv").onclick = () => {
     if (i > 0) {
