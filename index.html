@@ -325,7 +325,7 @@ function start() {
   window._solvedHid = 0;
   if (mode == "pr") {
     S.lq = S.lq || {};
-    const nd = list.filter((q) => !(S.lq[qid(q)] && S.lq[qid(q)][0]));
+    const nd = list.filter((q) => !S.lq[qid(q)]);
     window._solvedHid = list.length - nd.length;
     list = nd;
   }
@@ -397,11 +397,11 @@ function showReview(sec) {
   setTimeout(() => d.scrollIntoView({ behavior: "smooth", block: "center" }), 200);
 }
 function clearSolved() {
-  if (!confirm("مسح حل الأسئلة المحلولة وإعادتها من جديد؟")) return;
+  if (!confirm("مسح حل الأسئلة (الصح والغلط) وإعادتها من جديد؟")) return;
   S.lq = S.lq || {};
   filt().forEach((q) => {
     const k = qid(q);
-    if (S.lq[k] && S.lq[k][0]) delete S.lq[k];
+    delete S.lq[k];
   });
   sv();
   start();
@@ -409,7 +409,7 @@ function clearSolved() {
 function practice() {
   const m = $("main"), en = D[cur].lang == "en", P = 10, pages = Math.ceil(list.length / P);
   if (!list.length && mode == "pr" && window._solvedHid > 0) {
-    m.innerHTML = '<div class="card done"><b>🎉 حليت كل الأسئلة دي (' + window._solvedHid + ')</b><p>الأسئلة المحلولة بتفضل محفوظة ومش بتظهر تاني. اضغط «مسح الحل» لو عايز تعيدها.</p><button class="btn p" onclick="clearSolved()">🧹 مسح الحل</button></div>';
+    m.innerHTML = '<div class="card done"><b>🎉 حليت كل الأسئلة دي (' + window._solvedHid + ')</b><p>الأسئلة اللي جاوبتها (صح أو غلط) بتفضل محفوظة ومش بتظهر تاني، وأخطاؤك في «راجع أخطائك». اضغط «مسح الحل» لو عايز تعيدها.</p><button class="btn p" onclick="clearSolved()">🧹 مسح الحل</button></div>';
     return;
   }
   if (!list.length) {
