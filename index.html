@@ -1015,5 +1015,8 @@ window.chDone=function(){
 };
 })();
 </script>
+<script>
+setTimeout(function(){try{var d=S.day,n=d&&d.d==today()?d.n:0;if(n>0||sessionStorage.getItem("rmd")||document.getElementById("rmdb"))return;var b=document.createElement("div");b.id="rmdb";b.style.cssText="position:fixed;top:8px;left:8px;right:8px;z-index:50;background:#0d9488;color:#fff;border-radius:14px;padding:12px 14px;font:700 15px system-ui,sans-serif;box-shadow:0 6px 20px #0004;display:flex;gap:10px;align-items:center;direction:rtl";b.innerHTML='<span style="flex:1">\u23F0 \u0644\u0633\u0647 \u0645\u0630\u0627\u0643\u0631\u062A\u0634 \u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0647! \u062D\u0644 '+GOAL+' \u0623\u0633\u0626\u0644\u0629 \u0648\u0627\u0643\u0633\u0628 \u0647\u062F\u0641 \u0627\u0644\u064A\u0648\u0645 \uD83D\uDCAA</span><button style="background:#fff;color:#0d9488;border:0;border-radius:10px;padding:6px 12px;font:700 14px system-ui">\u062D\u0627\u0636\u0631</button>';b.querySelector("button").onclick=function(){sessionStorage.setItem("rmd","1");b.remove()};document.body.appendChild(b);setTimeout(function(){b.remove()},15000)}catch(e){}},2500);
+</script>
 </body>
 </html>
