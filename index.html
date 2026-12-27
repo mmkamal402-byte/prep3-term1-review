@@ -435,6 +435,7 @@ function showReview(sec) {
 function clearSolved() {
   if (!confirm("مسح حل كل أسئلة " + D[cur].name + " (الصح والغلط) وإعادتها من جديد؟")) return;
   S.lq = S.lq || {};
+  (S.clr = S.clr || {})[cur] = Date.now();
   D[cur].qs.forEach((q) => {
     const k = qid(q);
     delete S.lq[k];
@@ -1017,6 +1018,15 @@ window.chDone=function(){
 </script>
 <script>
 setTimeout(function(){try{var d=S.day,n=d&&d.d==today()?d.n:0;if(n>0||sessionStorage.getItem("rmd")||document.getElementById("rmdb"))return;var b=document.createElement("div");b.id="rmdb";b.style.cssText="position:fixed;top:8px;left:8px;right:8px;z-index:50;background:#0d9488;color:#fff;border-radius:14px;padding:12px 14px;font:700 15px system-ui,sans-serif;box-shadow:0 6px 20px #0004;display:flex;gap:10px;align-items:center;direction:rtl";b.innerHTML='<span style="flex:1">\u23F0 \u0644\u0633\u0647 \u0645\u0630\u0627\u0643\u0631\u062A\u0634 \u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0647! \u062D\u0644 '+GOAL+' \u0623\u0633\u0626\u0644\u0629 \u0648\u0627\u0643\u0633\u0628 \u0647\u062F\u0641 \u0627\u0644\u064A\u0648\u0645 \uD83D\uDCAA</span><button style="background:#fff;color:#0d9488;border:0;border-radius:10px;padding:6px 12px;font:700 14px system-ui">\u062D\u0627\u0636\u0631</button>';b.querySelector("button").onclick=function(){sessionStorage.setItem("rmd","1");b.remove()};document.body.appendChild(b);setTimeout(function(){b.remove()},15000)}catch(e){}},2500);
+</script>
+<script>
+(function(){var NK="p3t1_name",U="https://nyfronxhazbqohavflvk.supabase.co/rest/v1/rpc/",K="sb_publishable_BHTJOhREcPmJhlEAkIBMlQ_z9eGnMW0";
+function run(){try{var n=localStorage.getItem(NK);if(!n)return;fetch(U+"get_progress",{method:"POST",headers:{"Content-Type":"application/json",apikey:K,Authorization:"Bearer "+K},body:JSON.stringify({p_student:n})}).then(function(r){return r.json()}).then(function(rows){
+if(!Array.isArray(rows)||!rows.length)return;var keep=cur,add=0;S.lq=S.lq||{};S.w=S.w||{};S.clr=S.clr||{};
+Object.keys(D).forEach(function(k){var m={};D[k].qs.forEach(function(q){if(q.t!="a")(m[q.q]=m[q.q]||[]).push(q)});
+rows.forEach(function(r){if(r.s!=D[k].name)return;if(S.clr[k]&&r.t<=S.clr[k])return;var qs=m[r.q];if(!qs)return;cur=k;qs.forEach(function(q){var id=qid(q);if(!S.lq[id]){S.lq[id]=[r.ok?1:0,r.w?1:0];add++}if(!r.ok&&!S.lq[id][0]&&!S.w[id])S.w[id]=1})})});
+cur=keep;if(add){sv();start()}}).catch(function(){})}catch(e){}}
+setTimeout(run,1500);})();
 </script>
 </body>
 </html>
